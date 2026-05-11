@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature Conservation in Hungary - Interactive Tasks</title>
+    <style>
+        :root {
+            --primary: #2d5a27;
+            --secondary: #4a7c44;
+            --accent: #e9f5db;
+            --text: #333;
+            --bg: #fdfdfd;
+            --success: #d4edda;
+            --error: #f8d7da;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f0;
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 20px; }
+            .container { padding: 40px; }
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+        }
+
+        h1 { color: var(--primary); margin: 0; font-size: 1.5rem; }
+        h2 { color: var(--secondary); margin-top: 0; border-left: 5px solid var(--primary); padding-left: 15px; font-size: 1.2rem; }
+
+        .task-box {
+            margin-bottom: 40px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+        }
+
+        /* Task 1: Multiple Choice */
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            touch-action: manipulation;
+        }
+
+        .option-btn:hover { background: #e2e6ea; }
+        .option-btn.correct { background: #d4edda; border-color: #28a745; }
+        .option-btn.wrong { background: #f8d7da; border-color: #dc3545; }
+
+        /* Task 2: Ordering (Touch-Friendly) */
+        .sortable-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .sortable-item {
+            background: var(--accent);
+            margin: 8px 0;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: grab;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #ccd5ae;
+            touch-action: none; /* Crucial for mobile drag */
+            user-select: none;
+            position: relative;
+        }
+
+        .sortable-item.dragging {
+            opacity: 0.5;
+            background: #fff;
+            border: 2px dashed var(--primary);
+        }
+
+        /* Task 3: Fill in the blanks */
+        .cloze-text {
+            font-size: 1rem;
+            line-height: 2.2;
+        }
+
+        input[type="text"].blank {
+            border: none;
+            border-bottom: 2px solid var(--secondary);
+            width: 110px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            outline: none;
+            background: transparent;
+        }
+
+        /* Task 4: Matching */
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 480px) {
+            .matching-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .match-card {
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            background: white;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .match-card.selected { background: #cfe2ff; border-color: #0d6efd; }
+        .match-card.matched { background: var(--success); cursor: default; visibility: hidden; }
+
+        .btn-check {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        @media (min-width: 480px) {
+            .btn-check { width: auto; }
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Nature Conservation in Hungary</h1>
+        <p>Interactive Lesson</p>
+    </header>
+
+    <!-- TASK 1 -->
+    <section class="task-box">
+        <h2>Task 1: Basic Principles</h2>
+        <p>What is the "ideal value" (eszmei érték) of the Great Bustard (túzok) according to the text?</p>
+        <div id="mcq-options">
+            <button class="option-btn" onclick="checkMCQ(this, false)">500,000 Ft</button>
+            <button class="option-btn" onclick="checkMCQ(this, true)">1,000,000 Ft</button>
+            <button class="option-btn" onclick="checkMCQ(this, false)">10,000,000 Ft</button>
+        </div>
+        <div id="mcq-feedback" class="feedback"></div>
+    </section>
+
+    <!-- TASK 2: REWRITTEN FOR MOBILE -->
+    <section class="task-box">
+        <h2>Task 2: History Timeline</h2>
+        <p>Drag to arrange the National Parks by founding year (Earliest at the top):</p>
+        <div id="sortable-list" class="sortable-list">
+            <div class="sortable-item" data-id="1">Kiskunság (1975)</div>
+            <div class="sortable-item" data-id="0">Hortobágy (1973)</div>
+            <div class="sortable-item" data-id="3">Aggtelek (1985)</div>
+            <div class="sortable-item" data-id="2">Bükk (1977)</div>
+            <div class="sortable-item" data-id="4">Őrség (2002)</div>
+        </div>
+        <button class="btn-check" onclick="checkOrder()">Check Timeline</button>
+        <div id="order-feedback" class="feedback"></div>
+    </section>
+
+    <!-- TASK 3 -->
+    <section class="task-box">
+        <h2>Task 3: Key Terminology</h2>
+        <div class="cloze-text">
+            Nature conservation aims to preserve biological systems at the level of the 
+            <input type="text" class="blank" id="b1" placeholder="...">. 
+            The first National Park was founded in <input type="text" class="blank" id="b2" placeholder="year">. 
+            National Parks allow traditional <input type="text" class="blank" id="b3" placeholder="..."> 
+            methods under strict rules. Smaller units are called <input type="text" class="blank" id="b4" placeholder="..."> 
+            protection areas.
+        </div>
+        <button class="btn-check" onclick="checkBlanks()">Check Answers</button>
+        <div id="blank-feedback" class="feedback"></div>
+    </section>
+
+    <!-- TASK 4 -->
+    <section class="task-box">
+        <h2>Task 4: Matching Sites</h2>
+        <div class="matching-grid" id="matching-grid"></div>
+        <div id="match-feedback" class="feedback"></div>
+    </section>
+
+    <footer style="text-align: center; color: #888; font-size: 0.8rem; margin-top: 20px;">
+        &copy; Educational Resource
+    </footer>
+</div>
+
+<script>
+    // --- TASK 1: MCQ ---
+    function checkMCQ(btn, isCorrect) {
+        const feedback = document.getElementById('mcq-feedback');
+        if (isCorrect) {
+            btn.classList.add('correct');
+            feedback.innerText = "Correct! (1,000,000 Ft)";
+            feedback.style.color = "green";
+        } else {
+            btn.classList.add('wrong');
+            feedback.innerText = "Try again!";
+            feedback.style.color = "red";
+        }
+    }
+
+    // --- TASK 2: MOBILE-FRIENDLY SORTING ---
+    const list = document.getElementById('sortable-list');
+    let draggingEle;
+    let placeholder;
+    let isDraggingStarted = false;
+
+    // Pointer events handle mouse and touch simultaneously
+    list.addEventListener('pointerdown', (e) => {
+        const item = e.target.closest('.sortable-item');
+        if (!item) return;
+
+        draggingEle = item;
+        
+        // Create placeholder
+        const rect = draggingEle.getBoundingClientRect();
+        placeholder = draggingEle.cloneNode(true);
+        placeholder.classList.add('dragging');
+        
+        // Initial setup
+        draggingEle.classList.add('dragging');
+
+        const onPointerMove = (e) => {
+            e.preventDefault();
+            const draggingRect = draggingEle.getBoundingClientRect();
+            const nextEle = getNextElement(e.clientY, draggingEle);
+            
+            if (nextEle) {
+                list.insertBefore(draggingEle, nextEle);
+            } else {
+                list.appendChild(draggingEle);
+            }
+        };
+
+        const onPointerUp = () => {
+            draggingEle.classList.remove('dragging');
+            document.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('pointerup', onPointerUp);
+        };
+
+        document.addEventListener('pointermove', onPointerMove, { passive: false });
+        document.addEventListener('pointerup', onPointerUp);
+    });
+
+    function getNextElement(y, draggingEle) {
+        const items = [...list.querySelectorAll('.sortable-item:not(.dragging)')];
+        return items.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function checkOrder() {
+        const items = document.querySelectorAll('.sortable-item');
+        let correct = true;
+        items.forEach((item, index) => {
+            if (parseInt(item.dataset.id) !== index) correct = false;
+        });
+        const feedback = document.getElementById('order-feedback');
+        feedback.innerText = correct ? "Perfect Order!" : "The years are not in order. Try again!";
+        feedback.style.color = correct ? "green" : "red";
+    }
+
+    // --- TASK 3: BLANKS ---
+    function checkBlanks() {
+        const answers = { b1: "biosphere", b2: "1973", b3: "farming", b4: "landscape" };
+        let score = 0;
+        for (let key in answers) {
+            const input = document.getElementById(key);
+            if (input.value.toLowerCase().trim().includes(answers[key])) {
+                input.style.backgroundColor = "#d4edda";
+                score++;
+            } else {
+                input.style.backgroundColor = "#f8d7da";
+            }
+        }
+        document.getElementById('blank-feedback').innerText = `Score: ${score}/4`;
+    }
+
+    // --- TASK 4: MATCHING ---
+    const matchData = [
+        { id: 1, left: "Ipolytarnóc", right: "Fossils" },
+        { id: 2, left: "Bátorliget", right: "Ancient Mire" },
+        { id: 3, left: "Kerecsend", right: "Forest-steppe" },
+        { id: 4, left: "Zemplén", right: "Carpathian flora" }
+    ];
+
+    let selectedMatch = null;
+    function initMatching() {
+        const grid = document.getElementById('matching-grid');
+        const allItems = [
+            ...matchData.map(d => ({id: d.id, text: d.left, type: 'L'})),
+            ...matchData.map(d => ({id: d.id, text: d.right, type: 'R'}))
+        ].sort(() => Math.random() - 0.5);
+
+        allItems.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'match-card';
+            div.innerText = item.text;
+            div.onclick = () => {
+                if (div.classList.contains('matched')) return;
+                if (!selectedMatch) {
+                    selectedMatch = { div, item };
+                    div.classList.add('selected');
+                } else {
+                    if (selectedMatch.item.id === item.id && selectedMatch.item.type !== item.type) {
+                        div.classList.add('matched');
+                        selectedMatch.div.classList.replace('selected', 'matched');
+                        selectedMatch = null;
+                    } else {
+                        selectedMatch.div.classList.remove('selected');
+                        selectedMatch = null;
+                    }
+                }
+            };
+            grid.appendChild(div);
+        });
+    }
+
+    window.onload = initMatching;
+</script>
+
+</body>
+</html>
